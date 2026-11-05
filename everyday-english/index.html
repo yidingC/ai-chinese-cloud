@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Everyday English — an interactive 3D pop-up English textbook."
+    />
+    <meta name="theme-color" content="#e9deca" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Everyday English · A 3D Pop-up Reader</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div class="app" id="app" data-state="closed">
+      <div class="webgl-stage" id="webglStage" aria-label="3D pop-up book scene"></div>
+      <div class="page-grain" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <a class="brand" href="." aria-label="Everyday English home">
+          <span class="brand-mark" aria-hidden="true">
+            <span class="brand-mark-inner">E</span>
+          </span>
+          <span class="brand-copy">
+            <strong>Everyday English</strong>
+            <span>A pop-up reader · Volume I</span>
+          </span>
+        </a>
+        <div class="topbar-right">
+          <div class="edition-line">
+            <span class="live-dot"></span>
+            <span>THREE LIVING SCENES</span>
+          </div>
+          <button class="icon-button help-button" id="helpButton" type="button" aria-label="How to use this book">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.8 9.2a2.4 2.4 0 1 1 3.4 2.2c-.8.4-1.2 1-1.2 1.9"></path><circle cx="12" cy="17" r=".8"></circle></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="cover-prompt" id="coverPrompt">
+        <button class="open-book-button" id="openBookButton" type="button">
+          <span class="button-halo" aria-hidden="true"></span>
+          <span class="button-copy">
+            <span class="button-eyebrow">AN INVITATION TO BEGIN</span>
+            <span class="button-title">打开这本书 <i>Open the cover</i></span>
+          </span>
+          <span class="arrow-disc" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"></path></svg>
+          </span>
+        </button>
+        <p class="cover-tip">三段日常对话，六个立体人物，等你亲自开口。</p>
+      </section>
+
+      <main class="reader-shell" id="readerShell" aria-hidden="true">
+        <aside class="paper-page left-page" id="leftPage" aria-label="Scene notes and vocabulary">
+          <div class="page-inner">
+            <div class="page-heading-row">
+              <span class="scene-number" id="leftSceneNumber">01</span>
+              <span class="page-type">SCENE NOTES</span>
+            </div>
+            <p class="scene-eyebrow" id="sceneEyebrow"></p>
+            <h1 class="scene-title" id="sceneTitle"></h1>
+            <p class="scene-subtitle" id="sceneSubtitle"></p>
+            <div class="intro-block">
+              <p class="intro-en" id="sceneIntroEn"></p>
+              <p class="intro-zh" id="sceneIntroZh"></p>
+            </div>
+            <div class="section-rule"><span>重点词汇</span><i>VOCABULARY</i></div>
+            <div class="vocab-list" id="vocabList"></div>
+            <div class="section-rule"><span>黄金句式</span><i>KEY PHRASES</i></div>
+            <div class="phrase-list" id="phraseList"></div>
+            <div class="page-folio">
+              <span id="focusLabel"></span>
+              <span class="folio-number" id="leftFolio">— 1 —</span>
+            </div>
+          </div>
+        </aside>
+
+        <section class="center-stage" id="centerStage" aria-label="Interactive three-dimensional scene">
+          <div class="scene-topline">
+            <span class="scene-plaque"><i></i><span id="scenePlaque"></span></span>
+            <span class="drag-hint">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12h8M12 8v8M5 9v6M19 9v6"></path></svg>
+              拖动观察立体场景
+            </span>
+          </div>
+          <div class="character-roster" id="characterRoster" aria-label="Characters in scene"></div>
+          <div class="caption-dock" id="captionDock" aria-live="polite">
+            <div class="caption-idle" id="captionIdle">
+              <span class="tap-orbit" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M8 9.3a6 6 0 0 1 9.7 4.9M16 14.2l1.7.9 0-2"></path><path d="M16 14.7a6 6 0 0 1-9.7-4.9M8 9.8l-1.7-.9 0 2"></path></svg>
+              </span>
+              <span><strong>Tap a character</strong><small>点击人物，听他们开口说话</small></span>
+            </div>
+            <div class="caption-live" id="captionLive" hidden>
+              <button class="caption-play" id="captionPlay" type="button" aria-label="Play current line">
+                <svg viewBox="0 0 24 24"><path d="M8 5.5 18 12 8 18.5z"></path></svg>
+              </button>
+              <div class="caption-copy">
+                <div class="caption-meta">
+                  <span id="captionSpeaker">LEO · BARISTA</span>
+                  <span class="caption-divider"></span>
+                  <span id="captionStep">LINE 01</span>
+                </div>
+                <p class="caption-en" id="captionEn"></p>
+                <p class="caption-zh" id="captionZh"></p>
+              </div>
+              <button class="caption-next" id="captionNext" type="button" aria-label="Next line">
+                <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="paper-page right-page" id="rightPage" aria-label="English dialogue">
+          <div class="page-inner dialogue-page-inner">
+            <div class="page-heading-row">
+              <span class="page-type">LISTEN &amp; SPEAK</span>
+              <span class="dialogue-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 6.5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2Z"></path><path d="M19 9.5h1a2 2 0 0 1 2 2v4.2a2 2 0 0 1-2 2h-1v2.8l-3.4-2.8H14"></path></svg>
+              </span>
+            </div>
+            <p class="dialogue-kicker">THE CONVERSATION</p>
+            <h2 class="dialogue-title" id="dialogueTitle"></h2>
+            <p class="dialogue-intro" id="dialogueIntro"></p>
+            <div class="dialogue-list" id="dialogueList"></div>
+            <div class="dialogue-actions">
+              <button class="practice-button" id="practiceButton" type="button">
+                <span class="practice-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 3.5 14.7 9l6.1.9-4.4 4.3 1 6.1-5.4-2.8-5.4 2.8 1-6.1L3.2 9.9 9.3 9z"></path></svg>
+                </span>
+                <span><strong>对话练习</strong><small>Practice the conversation</small></span>
+                <svg class="practice-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h11M13 7l5 5-5 5"></path></svg>
+              </button>
+              <span class="page-number" id="rightFolio">— 2 —</span>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="control-dock" id="controlDock" aria-label="Book controls">
+        <button class="dock-button contents-button" id="contentsButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6.5A2.5 2.5 0 0 1 13 8v11a2.5 2.5 0 0 0-2.5-2.5H4z"></path><path d="M20 5.5h-6.5A2.5 2.5 0 0 0 11 8v11a2.5 2.5 0 0 1 2.5-2.5H20z"></path></svg>
+          <span>目录 <small>Contents</small></span>
+        </button>
+        <div class="dock-divider"></div>
+        <div class="pager">
+          <button class="dock-arrow" id="prevPageButton" type="button" aria-label="Previous page">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"></path></svg>
+          </button>
+          <div class="page-progress">
+            <span class="current-page" id="currentPageNumber">01</span>
+            <span class="progress-line"><i id="progressFill"></i></span>
+            <span class="total-pages">03</span>
+          </div>
+          <button class="dock-arrow" id="nextPageButton" type="button" aria-label="Next page">
+            <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg>
+          </button>
+        </div>
+        <div class="dock-divider"></div>
+        <button class="dock-button sound-button" id="soundButton" type="button" aria-pressed="true">
+          <svg class="sound-on-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.6L13 5v14L7.6 14.5H4z"></path><path d="M16.2 9a4.2 4.2 0 0 1 0 6M18.8 6.5a8 8 0 0 1 0 11"></path></svg>
+          <svg class="sound-off-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.6L13 5v14L7.6 14.5H4z"></path><path d="m16.5 9.5 5 5M21.5 9.5l-5 5"></path></svg>
+          <span class="sound-label">声音 <small>Sound on</small></span>
+        </button>
+        <div class="dock-divider"></div>
+        <button class="dock-button view-button" id="resetViewButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10a8 8 0 1 1 .8 4.8"></path><path d="M4 5.5V10h4.5"></path></svg>
+          <span>视角 <small>Reset view</small></span>
+        </button>
+      </footer>
+
+      <button class="scene-side-nav scene-side-prev" id="sceneSidePrev" type="button" aria-label="Previous scene">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"></path></svg>
+      </button>
+      <button class="scene-side-nav scene-side-next" id="sceneSideNext" type="button" aria-label="Next scene">
+        <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg>
+      </button>
+
+      <div class="modal-layer" id="contentsModal" aria-hidden="true">
+        <div class="modal-scrim" data-close-modal="contents"></div>
+        <section class="contents-sheet" role="dialog" aria-modal="true" aria-labelledby="contentsTitle">
+          <div class="sheet-heading">
+            <div>
+              <p class="sheet-kicker">CONTENTS · VOLUME I</p>
+              <h2 id="contentsTitle">今天，想走进哪一页？</h2>
+            </div>
+            <button class="close-button" type="button" data-close-modal="contents" aria-label="Close contents">
+              <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+            </button>
+          </div>
+          <div class="contents-list" id="contentsList"></div>
+          <div class="contents-footer">
+            <span>Click a chapter to turn directly to it.</span>
+            <span class="contents-mark">EE · I</span>
+          </div>
+        </section>
+      </div>
+
+      <div class="vocab-popover" id="vocabPopover" hidden>
+        <button class="vocab-close" id="vocabClose" type="button" aria-label="Close definition">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+        </button>
+        <div class="vocab-popover-top">
+          <span class="vocab-part" id="vocabPart"></span>
+          <span class="vocab-phonetic" id="vocabPhonetic"></span>
+        </div>
+        <h3 id="vocabWord"></h3>
+        <p class="vocab-chinese" id="vocabChinese"></p>
+        <p class="vocab-meaning" id="vocabMeaning"></p>
+        <div class="vocab-example">
+          <span>EXAMPLE</span>
+          <p id="vocabExample"></p>
+        </div>
+        <button class="vocab-say" id="vocabSay" type="button">
+          <svg viewBox="0 0 24 24"><path d="M4 9.5h3.6L13 5v14L7.6 14.5H4z"></path><path d="M16.2 9a4.2 4.2 0 0 1 0 6M18.8 6.5a8 8 0 0 1 0 11"></path></svg>
+          听发音
+        </button>
+      </div>
+
+      <div class="modal-layer practice-layer" id="practiceModal" aria-hidden="true">
+        <div class="modal-scrim" data-close-modal="practice"></div>
+        <section class="practice-card" role="dialog" aria-modal="true" aria-labelledby="practiceTitle">
+          <div class="practice-header">
+            <div class="practice-step-row">
+              <p class="sheet-kicker">SPEAKING PRACTICE</p>
+              <div class="practice-steps" id="practiceSteps"></div>
+            </div>
+            <button class="close-button" id="practiceClose" type="button" aria-label="Close practice">
+              <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+            </button>
+          </div>
+          <div class="practice-body" id="practiceBody"></div>
+        </section>
+      </div>
+
+      <div class="help-popover" id="helpPopover" hidden>
+        <p class="sheet-kicker">A SMALL READING GUIDE</p>
+        <h3>让这本书动起来</h3>
+        <ul>
+          <li><span>01</span>点击合上的黄色书封，打开立体场景。</li>
+          <li><span>02</span>点击立体人物，听英文台词并查看中文字幕。</li>
+          <li><span>03</span>拖动场景可轻微改变视角，双击或点击“视角”复位。</li>
+          <li><span>04</span>左页词汇可点开解释，右页可进入对话练习。</li>
+        </ul>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <div class="loading-screen" id="loadingScreen">
+        <div class="loading-book" aria-hidden="true">
+          <span class="loading-cover"></span>
+          <span class="loading-pages"></span>
+        </div>
+        <p class="loading-kicker">EVERYDAY ENGLISH</p>
+        <p class="loading-copy">正在摊开纸页与光线…</p>
+        <span class="loading-line"><i></i></span>
+      </div>
+
+      <div class="fatal-error" id="fatalError" hidden>
+        <h2>这本书暂时无法打开</h2>
+        <p>请使用支持 WebGL 的桌面浏览器，并确认硬件加速已开启。</p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
